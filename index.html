@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PIR Motion Sensor (HC-SR501) — ESP32 Technical Reference</title>
+  <!-- Load Tailwind CSS and Inter/JetBrains Mono fonts -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slate: {
+              850: '#151e32',
+              950: '#090d16',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom 3D Card Flip Perspective & Transitions */
+    .perspective-container {
+      perspective: 1200px;
+    }
+
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+
+    .flip-card-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .flip-card-face {
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+    }
+
+    .flip-card-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Hide scrollbar for horizontal pill nav on mobile while keeping scrollability */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Subtle pulse animation for IR waves */
+    @keyframes irPulse {
+      0%, 100% { opacity: 0.45; transform: translateX(0); }
+      50% { opacity: 1; transform: translateX(3px); }
+    }
+    .ir-wave {
+      animation: irPulse 2.2s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-indigo-500 selection:text-white">
+
+  <!-- Toast Notification (replaces alert()) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 rounded-xl bg-emerald-600/95 px-4 py-3 text-sm font-medium text-white shadow-xl shadow-emerald-950/60 backdrop-blur border border-emerald-400/30 transition-all">
+    <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+    </svg>
+    <span id="toast-message">Copied to clipboard!</span>
+  </div>
+
+  <!-- Top Header -->
+  <header class="relative overflow-hidden border-b border-slate-800/80 bg-gradient-to-b from-indigo-950/50 via-slate-900 to-slate-950 pt-8 pb-7 px-4 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-4xl">
+      <div class="flex flex-wrap items-center gap-2.5 mb-3">
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-indigo-500/15 px-3.5 py-1 text-xs font-semibold tracking-wide text-indigo-300 ring-1 ring-inset ring-indigo-500/30">
+          <span class="h-2 w-2 rounded-full bg-indigo-400 animate-pulse"></span>
+          Category: Input (Digital Sensor)
+        </span>
+        <span class="inline-flex items-center rounded-full bg-slate-800/80 px-3 py-1 text-xs font-medium text-slate-300 ring-1 ring-inset ring-slate-700">
+          Model: HC-SR501
+        </span>
+      </div>
+
+      <h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-white leading-tight">
+        PIR Motion Sensor (HC-SR501) — ESP32 Technical Reference
+      </h1>
+      <p class="mt-2.5 text-sm sm:text-base text-slate-400 font-medium">
+        TPD20803 Software Application for Technology • IR 4.0 Component Guide
+      </p>
+    </div>
+  </header>
+
+  <!-- Sticky Quick-Jump Navigation Pills -->
+  <nav aria-label="Section Navigation" class="sticky top-0 z-40 border-b border-slate-800/90 bg-slate-950/85 backdrop-blur-md">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-3 text-xs sm:text-sm font-medium">
+        <a href="#flashcard-preview" class="shrink-0 rounded-full bg-indigo-600/20 text-indigo-300 border border-indigo-500/30 px-3.5 py-1.5 hover:bg-indigo-600/30 transition">
+          Flashcard
+        </a>
+        <a href="#working-principle" class="shrink-0 rounded-full bg-slate-900 text-slate-300 border border-slate-800 px-3.5 py-1.5 hover:border-indigo-500/50 hover:text-white transition">
+          1. Working Principle
+        </a>
+        <a href="#pinout-datasheet" class="shrink-0 rounded-full bg-slate-900 text-slate-300 border border-slate-800 px-3.5 py-1.5 hover:border-indigo-500/50 hover:text-white transition">
+          2. Pinout & Datasheet
+        </a>
+        <a href="#wiring-diagram" class="shrink-0 rounded-full bg-slate-900 text-slate-300 border border-slate-800 px-3.5 py-1.5 hover:border-indigo-500/50 hover:text-white transition">
+          3. Wiring Diagram
+        </a>
+        <a href="#sample-code" class="shrink-0 rounded-full bg-slate-900 text-slate-300 border border-slate-800 px-3.5 py-1.5 hover:border-indigo-500/50 hover:text-white transition">
+          4. Arduino Code
+        </a>
+        <a href="#applications" class="shrink-0 rounded-full bg-slate-900 text-slate-300 border border-slate-800 px-3.5 py-1.5 hover:border-indigo-500/50 hover:text-white transition">
+          5. IoT Applications
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content Container -->
+  <main class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+
+    <!-- ========================================================= -->
+    <!-- INTERACTIVE FLIP FLASHCARD PREVIEW SECTION                -->
+    <!-- ========================================================= -->
+    <section id="flashcard-preview" class="scroll-mt-20">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+            <span class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-500/20 text-indigo-400 text-sm font-mono">QR</span>
+            Interactive Physical Flashcard Preview
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+            Tap the card or click the flip button to inspect the Front and Back physical card layout.
+          </p>
+        </div>
+
+        <button
+          id="flip-btn"
+          type="button"
+          class="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-lg shadow-indigo-950/60 hover:bg-indigo-500 active:scale-[0.98] transition cursor-pointer"
+        >
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span id="flip-btn-label">Flip to Back Side</span>
+        </button>
+      </div>
+
+      <!-- 3D Flip Card Wrapper -->
+      <div class="perspective-container mx-auto max-w-2xl">
+        <div id="flashcard-inner" class="flip-card-inner cursor-pointer" role="button" tabindex="0" aria-label="Flip HC-SR501 Technical Flashcard">
+
+          <!-- FRONT SIDE -->
+          <div class="flip-card-face rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/60 p-5 sm:p-7 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3.5 mb-5">
+              <span class="text-xs font-mono uppercase tracking-wider text-indigo-400 font-semibold">Front Side • A5 / Postcard Layout</span>
+              <span class="rounded-full bg-emerald-500/15 px-3 py-0.5 text-xs font-semibold text-emerald-300 border border-emerald-500/30">
+                Category: Input
+              </span>
+            </div>
+
+            <div class="text-center mb-5">
+              <h3 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">PIR Motion Sensor</h3>
+              <p class="text-sm font-mono font-semibold text-indigo-300 mt-0.5">Model: HC-SR501</p>
+            </div>
+
+            <!-- Dual Visual Grid: Module Illustration + Schematic Symbol -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- Module Visual Illustration (SVG) -->
+              <div class="rounded-xl border border-slate-800 bg-slate-950/80 p-4 flex flex-col items-center justify-between">
+                <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-2">Module Hardware View</span>
+                <svg viewBox="0 0 220 155" class="w-full max-w-[200px] h-auto" role="img" aria-label="HC-SR501 Module Hardware Illustration">
+                  <!-- Green PCB Base -->
+                  <rect x="25" y="32" width="170" height="96" rx="10" fill="#065f46" stroke="#10b981" stroke-width="2" />
+                  <!-- Mounting Holes -->
+                  <circle cx="38" cy="45" r="4.5" fill="#090d16" stroke="#34d399" stroke-width="1.5" />
+                  <circle cx="182" cy="45" r="4.5" fill="#090d16" stroke="#34d399" stroke-width="1.5" />
+                  <circle cx="38" cy="115" r="4.5" fill="#090d16" stroke="#34d399" stroke-width="1.5" />
+                  <circle cx="182" cy="115" r="4.5" fill="#090d16" stroke="#34d399" stroke-width="1.5" />
+                  <!-- White Fresnel Dome -->
+                  <circle cx="110" cy="78" r="38" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" />
+                  <circle cx="110" cy="78" r="27" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" />
+                  <circle cx="110" cy="78" r="15" fill="none" stroke="#94a3b8" stroke-width="1" />
+                  <line x1="72" y1="78" x2="148" y2="78" stroke="#cbd5e1" stroke-width="1" />
+                  <line x1="110" y1="40" x2="110" y2="116" stroke="#cbd5e1" stroke-width="1" />
+                  <!-- Potentiometers -->
+                  <rect x="48" y="64" width="16" height="16" rx="3" fill="#f59e0b" />
+                  <line x1="51" y1="72" x2="61" y2="72" stroke="#1e293b" stroke-width="2" />
+                  <rect x="48" y="88" width="16" height="16" rx="3" fill="#f59e0b" />
+                  <line x1="56" y1="91" x2="56" y2="101" stroke="#1e293b" stroke-width="2" />
+                  <!-- 3-Pin Header -->
+                  <rect x="92" y="124" width="36" height="12" rx="2" fill="#1e293b" />
+                  <rect x="97" y="132" width="4" height="14" fill="#fbbf24" />
+                  <rect x="108" y="132" width="4" height="14" fill="#fbbf24" />
+                  <rect x="119" y="132" width="4" height="14" fill="#fbbf24" />
+                  <text x="89" y="153" fill="#94a3b8" font-size="8" font-family="monospace">VCC OUT GND</text>
+                </svg>
+                <span class="text-[11px] text-slate-400 mt-1">Fresnel Dome & 3-Pin Header</span>
+              </div>
+
+              <!-- Electronic Schematic Symbol (SVG) -->
+              <div class="rounded-xl border border-slate-800 bg-slate-950/80 p-4 flex flex-col items-center justify-between">
+                <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-2">Schematic Symbol</span>
+                <svg viewBox="0 0 220 155" class="w-full max-w-[200px] h-auto" role="img" aria-label="PIR Sensor Schematic Symbol with VCC, OUT, GND and IR Wave Arrows">
+                  <!-- Incoming IR Wave Arrows -->
+                  <g class="ir-wave" stroke="#f43f5e" stroke-width="2" fill="none">
+                    <path d="M18 52 Q26 46 34 52 T50 52" />
+                    <polygon points="53,52 47,48 47,56" fill="#f43f5e" stroke="none" />
+                    <path d="M18 78 Q26 72 34 78 T50 78" />
+                    <polygon points="53,78 47,74 47,82" fill="#f43f5e" stroke="none" />
+                    <path d="M18 104 Q26 98 34 104 T50 104" />
+                    <polygon points="53,104 47,100 47,108" fill="#f43f5e" stroke="none" />
+                  </g>
+                  <text x="16" y="36" fill="#fb7185" font-size="9" font-family="monospace" font-weight="bold">IR RAYS</text>
+
+                  <!-- Sensor Block Body -->
+                  <rect x="64" y="34" width="84" height="88" rx="6" fill="#1e1b4b" stroke="#818cf8" stroke-width="2.2" />
+                  <!-- Internal Dual Pyroelectric Element Symbol -->
+                  <rect x="78" y="54" width="18" height="48" rx="2" fill="none" stroke="#a5b4fc" stroke-width="1.5" />
+                  <line x1="78" y1="78" x2="96" y2="78" stroke="#a5b4fc" stroke-width="1.5" />
+                  <text x="84" y="70" fill="#c7d2fe" font-size="10" font-family="monospace">+</text>
+                  <text x="84" y="94" fill="#c7d2fe" font-size="10" font-family="monospace">-</text>
+                  <text x="104" y="82" fill="#e0e7ff" font-size="11" font-family="monospace" font-weight="bold">PIR</text>
+
+                  <!-- Output Pins: VCC, OUT, GND -->
+                  <line x1="148" y1="50" x2="180" y2="50" stroke="#ef4444" stroke-width="2.2" />
+                  <circle cx="182" cy="50" r="3" fill="#ef4444" />
+                  <text x="188" y="53" fill="#fca5a5" font-size="10" font-family="monospace" font-weight="bold">VCC</text>
+
+                  <line x1="148" y1="78" x2="180" y2="78" stroke="#38bdf8" stroke-width="2.2" />
+                  <circle cx="182" cy="78" r="3" fill="#38bdf8" />
+                  <text x="188" y="81" fill="#7dd3fc" font-size="10" font-family="monospace" font-weight="bold">OUT</text>
+
+                  <line x1="148" y1="106" x2="180" y2="106" stroke="#94a3b8" stroke-width="2.2" />
+                  <circle cx="182" cy="106" r="3" fill="#94a3b8" />
+                  <text x="188" y="109" fill="#cbd5e1" font-size="10" font-family="monospace" font-weight="bold">GND</text>
+                </svg>
+                <span class="text-[11px] text-slate-400 mt-1">3-Pin Differential IR Sensor</span>
+              </div>
+            </div>
+
+            <div class="mt-5 flex items-center justify-between text-xs text-slate-400 pt-3 border-t border-slate-800/80">
+              <span>TPD20803 • Group Reference Card</span>
+              <span class="text-indigo-400 font-medium">Tap card to flip ↻</span>
+            </div>
+          </div>
+
+          <!-- BACK SIDE -->
+          <div class="flip-card-face flip-card-back absolute inset-0 rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950/40 p-5 sm:p-7 shadow-2xl flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between border-b border-slate-800 pb-3.5 mb-4">
+                <span class="text-xs font-mono uppercase tracking-wider text-emerald-400 font-semibold">Back Side • Electrical Specs & QR</span>
+                <span class="rounded-full bg-indigo-500/15 px-3 py-0.5 text-xs font-mono text-indigo-300 border border-indigo-500/30">
+                  3.3V ESP32 Ready
+                </span>
+              </div>
+
+              <h3 class="text-lg sm:text-xl font-bold text-white mb-3">Electrical Specifications Summary</h3>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+                <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3.5">
+                  <div class="text-slate-400 text-xs">Operating Voltage</div>
+                  <div class="font-mono font-bold text-white text-base mt-0.5">4.5V – 20V DC</div>
+                  <div class="text-xs text-slate-400 mt-1">Recommended: 5V via ESP32 VIN</div>
+                </div>
+
+                <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3.5">
+                  <div class="text-slate-400 text-xs">Output Signal Type</div>
+                  <div class="font-mono font-bold text-sky-300 text-base mt-0.5">Digital (HIGH / LOW)</div>
+                  <div class="text-xs text-slate-400 mt-1">HIGH: ~3.3V • LOW: 0V</div>
+                </div>
+
+                <div class="sm:col-span-2 rounded-xl bg-amber-500/10 border border-amber-500/30 p-3.5">
+                  <div class="flex items-start gap-2.5">
+                    <span class="text-amber-400 font-bold text-base leading-none mt-0.5">⚠</span>
+                    <div>
+                      <div class="font-semibold text-amber-200 text-xs sm:text-sm">ESP32 3.3V GPIO Logic Compatibility</div>
+                      <p class="text-xs text-amber-100/80 mt-0.5 leading-relaxed">
+                        ESP32 GPIOs operate strictly at <strong>3.3V logic</strong> (not 5V tolerant). Standard HC-SR501 boards regulate <code>OUT</code> to ~3.3V, making direct GPIO connection safe—always verify with a multimeter first.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
+              <span>Scan QR on physical card for this full guide</span>
+              <span class="text-emerald-400 font-medium">Tap card to flip ↺</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 1: WORKING PRINCIPLE                              -->
+    <!-- ========================================================= -->
+    <section id="working-principle" class="scroll-mt-20">
+      <div class="mb-5">
+        <span class="text-xs font-mono font-semibold uppercase tracking-wider text-indigo-400">Section 01</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-white mt-1">Working Principle</h2>
+        <p class="text-sm text-slate-400 mt-1">
+          How the HC-SR501 detects human and warm-body movement passively without emitting energy.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Card 1: Pyroelectric Effect -->
+        <article class="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 hover:border-indigo-500/40 transition">
+          <div class="h-10 w-10 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400 font-mono font-bold mb-4">
+            IR
+          </div>
+          <h3 class="text-base font-bold text-white mb-2">1. Pyroelectric Effect</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Every object above absolute zero emits infrared (IR) thermal radiation. Inside the HC-SR501 lies a crystalline <strong>pyroelectric sensor</strong> that generates a temporary surface electrical charge whenever its temperature changes due to incoming IR flux.
+          </p>
+        </article>
+
+        <!-- Card 2: Fresnel Lens Dome -->
+        <article class="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 hover:border-indigo-500/40 transition">
+          <div class="h-10 w-10 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400 font-mono font-bold mb-4">
+            ◎
+          </div>
+          <h3 class="text-base font-bold text-white mb-2">2. Fresnel Lens Faceted Dome</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            The white faceted dome is a lightweight polyethylene <strong>Fresnel lens</strong>. Its segmented optical facets focus wide-angle IR rays onto the tiny pyroelectric window and divide the room into alternating active and blind detection zones (up to ~110° cone).
+          </p>
+        </article>
+
+        <!-- Card 3: Differential Dual-Element Sensing -->
+        <article class="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 hover:border-indigo-500/40 transition">
+          <div class="h-10 w-10 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400 font-mono font-bold mb-4">
+            ±Δ
+          </div>
+          <h3 class="text-base font-bold text-white mb-2">3. Differential Dual-Element Sensing</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Two matched sensing slots are wired in <strong>opposing polarity</strong>. Slow ambient room temperature shifts heat both elements equally and cancel out. When a warm body moves across Fresnel zones, one element receives IR before the other, creating a differential voltage pulse that drives <code>OUT</code> HIGH.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 2: PINOUT & DATASHEET SUMMARY                     -->
+    <!-- ========================================================= -->
+    <section id="pinout-datasheet" class="scroll-mt-20">
+      <div class="mb-5">
+        <span class="text-xs font-mono font-semibold uppercase tracking-wider text-indigo-400">Section 02</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-white mt-1">Pinout &amp; Datasheet Summary</h2>
+        <p class="text-sm text-slate-400 mt-1">
+          Electrical limits, onboard hardware adjustments, and ESP32 3.3V logic tolerance specifications.
+        </p>
+      </div>
+
+      <!-- Highlighted Warning Callout Box -->
+      <div class="mb-6 rounded-2xl border border-amber-500/40 bg-gradient-to-r from-amber-500/15 via-amber-500/10 to-slate-900 p-4 sm:p-5">
+        <div class="flex items-start gap-3.5">
+          <div class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-amber-200">
+              Critical ESP32 3.3V GPIO Logic Compatibility Warning
+            </h3>
+            <p class="mt-1 text-xs sm:text-sm text-amber-100/90 leading-relaxed">
+              The ESP32 operates at <strong>3.3V logic</strong> and its GPIO pins are <strong>NOT 5V tolerant</strong> (absolute maximum input voltage is <strong>3.6V</strong>). Although standard HC-SR501 modules contain an onboard 3.3V regulator (BISS0001 IC) that outputs <strong>~3.3V</strong> on <code>OUT</code> even when powered at 5V, some clone variants may output close to 5V. If your module outputs 5V, place a voltage divider (<strong>10 kΩ</strong> series resistor from <code>OUT</code> to GPIO, and <strong>20 kΩ</strong> from GPIO to <code>GND</code>) to step 5V safely down to <strong>3.33V</strong>.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Responsive Datasheet Table -->
+      <div class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/70 shadow-xl">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800 bg-slate-900 text-xs font-mono uppercase tracking-wider text-slate-400">
+                <th class="py-3.5 px-4 sm:px-5">Pin / Parameter</th>
+                <th class="py-3.5 px-4 sm:px-5">Specification</th>
+                <th class="py-3.5 px-4 sm:px-5">Function &amp; ESP32 Integration Notes</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/80 text-xs sm:text-sm">
+              <tr class="hover:bg-slate-800/40 transition">
+                <td class="py-3.5 px-4 sm:px-5 font-mono font-bold text-rose-400 whitespace-nowrap">VCC</td>
+                <td class="py-3.5 px-4 sm:px-5 font-mono text-white whitespace-nowrap">4.5V – 20V DC</td>
+                <td class="py-3.5 px-4 sm:px-5 text-slate-300">Power supply input. Connect to ESP32 <code>VIN</code> / <code>5V</code> pin when powered via USB.</td>
+              </tr>
+              <tr class="hover:bg-slate-800/40 transition">
+                <td class="py-3.5 px-4 sm:px-5 font-mono font-bold text-sky-400 whitespace-nowrap">OUT</td>
+                <td class="py-3.5 px-4 sm:px-5 font-mono text-white whitespace-nowrap">Digital (~3.3V / 0V)</td>
+                <td class="py-3.5 px-4 sm:px-5 text-slate-300">Active-HIGH motion trigger output. Connect to ESP32 <code>GPIO 27</code> (verify ≤ 3.3V).</td>
+              </tr>
+              <tr class="hover:bg-slate-800/40 transition">
+                <td class="py-3.5 px-4 sm:px-5 font-mono font-bold text-slate-300 whitespace-nowrap">GND</td>
+                <td class="py-3.5 px-4 sm:px-5 font-mono text-white whitespace-nowrap">0V Reference</td>
+                <td class="py-3.5 px-4 sm:px-5 text-slate-300">Common ground reference. Must be tied directly to ESP32 <code>GND</code>.</td>
+              </tr>
+              <tr class="hover:bg-slate-800/40 transition">
+                <td class="py-3.5 px-4 sm:px-5 font-semibold text-indigo-300 whitespace-nowrap">Quiescent Current</td>
+                <td class="py-3.5 px-4 sm:px-5 font-mono text-white whitespace-nowrap">50 µA – 65 µA</td>
+                <td class="py-3.5 px-4 sm:px-5 text-slate-300">Ultra-low idle current draw, ideal for 24/7 IoT occupancy monitoring.</td>
+              </tr>
+              <tr class="hover:bg-slate-800/40 transition">
+                <td class="py-3.5 px-4 sm:px-5 font-semibold text-indigo-300 whitespace-nowrap">Sensitivity Pot</td>
+                <td class="py-3.5 px-4 sm:px-5 font-mono text-white whitespace-nowrap">~3 m to 7 m</td>
+                <td class="py-3.5 px-4 sm:px-5 text-slate-300">Onboard trim potentiometer adjusting detection range (clockwise increases range).</td>
+              </tr>
+              <tr class="hover:bg-slate-800/40 transition">
+                <td class="py-3.5 px-4 sm:px-5 font-semibold text-indigo-300 whitespace-nowrap">Time Delay Pot</td>
+                <td class="py-3.5 px-4 sm:px-5 font-mono text-white whitespace-nowrap">~3 s to 5 min</td>
+                <td class="py-3.5 px-4 sm:px-5 text-slate-300">Controls how long <code>OUT</code> remains HIGH after motion stops.</td>
+              </tr>
+              <tr class="hover:bg-slate-800/40 transition">
+                <td class="py-3.5 px-4 sm:px-5 font-semibold text-indigo-300 whitespace-nowrap">Trigger Jumper</td>
+                <td class="py-3.5 px-4 sm:px-5 font-mono text-white whitespace-nowrap">H (Repeatable) / L</td>
+                <td class="py-3.5 px-4 sm:px-5 text-slate-300"><strong>H:</strong> Resets timer while motion continues. <strong>L:</strong> Single pulse per trigger event.</td>
+              </tr>
+              <tr class="hover:bg-slate-800/40 transition">
+                <td class="py-3.5 px-4 sm:px-5 font-semibold text-indigo-300 whitespace-nowrap">Warm-Up Time</td>
+                <td class="py-3.5 px-4 sm:px-5 font-mono text-white whitespace-nowrap">~30 s – 60 s</td>
+                <td class="py-3.5 px-4 sm:px-5 text-slate-300">Initial stabilization window after power-on; sensor calibrates to ambient IR.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 3: WIRING & SCHEMATIC DIAGRAM                     -->
+    <!-- ========================================================= -->
+    <section id="wiring-diagram" class="scroll-mt-20">
+      <div class="mb-5">
+        <span class="text-xs font-mono font-semibold uppercase tracking-wider text-indigo-400">Section 03</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-white mt-1">Wiring &amp; Schematic Diagram</h2>
+        <p class="text-sm text-slate-400 mt-1">
+          Hardware interconnection between ESP32 DevKit V1 and HC-SR501 with pull-down stability.
+        </p>
+      </div>
+
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 sm:p-6 shadow-xl">
+        <!-- Custom Inline SVG Circuit Diagram -->
+        <div class="w-full overflow-x-auto rounded-xl border border-slate-800 bg-slate-950 p-3 sm:p-5">
+          <svg viewBox="0 0 760 330" class="w-full min-w-[560px] h-auto" role="img" aria-label="ESP32 DevKit to HC-SR501 Wiring Diagram">
+            <!-- Subtle Engineering Grid Background -->
+            <defs>
+              <pattern id="smallGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#1e293b" stroke-width="0.6" />
+              </pattern>
+            </defs>
+            <rect width="760" height="330" fill="url(#smallGrid)" rx="8" />
+
+            <!-- ==================== LEFT: ESP32 DEVKIT BOARD ==================== -->
+            <g transform="translate(45, 35)">
+              <!-- PCB Body -->
+              <rect x="0" y="0" width="185" height="255" rx="12" fill="#0f172a" stroke="#475569" stroke-width="2.5" />
+              <!-- Micro-USB Port -->
+              <rect x="65" y="-8" width="55" height="16" rx="3" fill="#94a3b8" stroke="#cbd5e1" stroke-width="1.5" />
+              <text x="92.5" y="23" text-anchor="middle" fill="#64748b" font-size="9" font-family="monospace">USB 5V IN</text>
+
+              <!-- ESP-WROOM-32 Metal Shield -->
+              <rect x="36" y="34" width="113" height="105" rx="6" fill="#334155" stroke="#94a3b8" stroke-width="1.5" />
+              <text x="92.5" y="78" text-anchor="middle" fill="#f8fafc" font-size="12" font-family="monospace" font-weight="bold">ESP32-WROOM-32</text>
+              <text x="92.5" y="96" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-family="monospace">3.3V Logic Core</text>
+              <text x="92.5" y="114" text-anchor="middle" fill="#38bdf8" font-size="9" font-family="monospace">DevKit V1</text>
+
+              <!-- Pin Headers on Right Edge of ESP32 -->
+              <!-- VIN / 5V Pin -->
+              <rect x="163" y="160" width="14" height="14" rx="2" fill="#ef4444" />
+              <text x="155" y="171" text-anchor="end" fill="#fca5a5" font-size="11" font-family="monospace" font-weight="bold">VIN (5V)</text>
+
+              <!-- GND Pin -->
+              <rect x="163" y="192" width="14" height="14" rx="2" fill="#64748b" />
+              <text x="155" y="203" text-anchor="end" fill="#cbd5e1" font-size="11" font-family="monospace" font-weight="bold">GND</text>
+
+              <!-- GPIO 27 Pin -->
+              <rect x="163" y="224" width="14" height="14" rx="2" fill="#0ea5e9" />
+              <text x="155" y="235" text-anchor="end" fill="#7dd3fc" font-size="11" font-family="monospace" font-weight="bold">GPIO 27</text>
+
+              <!-- Board Label -->
+              <text x="92.5" y="246" text-anchor="middle" fill="#64748b" font-size="9" font-family="monospace">MICROCONTROLLER</text>
+            </g>
+
+            <!-- ==================== WIRING PATHS & PULL-DOWN ==================== -->
+            <!-- 1. VCC Wire (Red): ESP32 VIN (222, 202) -> HC-SR501 VCC (515, 115) -->
+            <path d="M 222 202 L 320 202 L 320 115 L 515 115" fill="none" stroke="#ef4444" stroke-width="3.5" stroke-linejoin="round" />
+            <rect x="335" y="96" width="112" height="16" rx="4" fill="#450a0a" />
+            <text x="391" y="107" text-anchor="middle" fill="#fca5a5" font-size="9.5" font-family="monospace" font-weight="bold">+5V POWER (VCC)</text>
+
+            <!-- 2. GND Wire (Slate/White): ESP32 GND (222, 234) -> HC-SR501 GND (515, 225) -->
+            <path d="M 222 234 L 445 234 L 445 225 L 515 225" fill="none" stroke="#94a3b8" stroke-width="3.5" stroke-linejoin="round" />
+            <rect x="335" y="240" width="96" height="16" rx="4" fill="#1e293b" />
+            <text x="383" y="251" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-family="monospace" font-weight="bold">COMMON GND (0V)</text>
+
+            <!-- 3. Signal Wire (Sky Blue): ESP32 GPIO 27 (222, 266) -> HC-SR501 OUT (515, 170) -->
+            <path d="M 222 266 L 385 266 L 385 170 L 515 170" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linejoin="round" />
+            <rect x="398" y="149" width="104" height="16" rx="4" fill="#082f49" />
+            <text x="450" y="160" text-anchor="middle" fill="#7dd3fc" font-size="9.5" font-family="monospace" font-weight="bold">3.3V DIGITAL OUT</text>
+
+            <!-- Optional / Internal 10k Pull-Down Resistor Branch -->
+            <circle cx="290" cy="266" r="4" fill="#38bdf8" />
+            <line x1="290" y1="266" x2="290" y2="282" stroke="#38bdf8" stroke-width="2" />
+            <!-- Resistor Zig-Zag Box -->
+            <rect x="282" y="282" width="16" height="24" rx="2" fill="#1e293b" stroke="#fbbf24" stroke-width="1.5" />
+            <line x1="290" y1="306" x2="290" y2="316" stroke="#94a3b8" stroke-width="2" />
+            <!-- GND Symbol -->
+            <line x1="281" y1="316" x2="299" y2="316" stroke="#94a3b8" stroke-width="2" />
+            <line x1="284" y1="320" x2="296" y2="320" stroke="#94a3b8" stroke-width="1.5" />
+            <line x1="287" y1="324" x2="293" y2="324" stroke="#94a3b8" stroke-width="1.5" />
+            <text x="306" y="297" fill="#fcd34d" font-size="9" font-family="monospace">10kΩ Pull-Down (or INPUT_PULLDOWN)</text>
+
+            <!-- ==================== RIGHT: HC-SR501 PIR MODULE ==================== -->
+            <g transform="translate(515, 65)">
+              <!-- Green Module PCB -->
+              <rect x="0" y="0" width="195" height="205" rx="12" fill="#064e3b" stroke="#10b981" stroke-width="2.5" />
+
+              <!-- Pin Terminals on Left Edge -->
+              <!-- VCC -->
+              <rect x="-6" y="43" width="16" height="14" rx="2" fill="#ef4444" />
+              <text x="16" y="54" fill="#fca5a5" font-size="11" font-family="monospace" font-weight="bold">VCC</text>
+
+              <!-- OUT -->
+              <rect x="-6" y="98" width="16" height="14" rx="2" fill="#38bdf8" />
+              <text x="16" y="109" fill="#7dd3fc" font-size="11" font-family="monospace" font-weight="bold">OUT</text>
+
+              <!-- GND -->
+              <rect x="-6" y="153" width="16" height="14" rx="2" fill="#94a3b8" />
+              <text x="16" y="164" fill="#cbd5e1" font-size="11" font-family="monospace" font-weight="bold">GND</text>
+
+              <!-- Fresnel Dome Visual -->
+              <circle cx="118" cy="102" r="54" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" />
+              <circle cx="118" cy="102" r="38" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" />
+              <circle cx="118" cy="102" r="20" fill="none" stroke="#94a3b8" stroke-width="1" />
+              <text x="118" y="99" text-anchor="middle" fill="#0f172a" font-size="11" font-family="monospace" font-weight="bold">HC-SR501</text>
+              <text x="118" y="113" text-anchor="middle" fill="#475569" font-size="8.5" font-family="monospace">PIR SENSOR</text>
+
+              <text x="97.5" y="192" text-anchor="middle" fill="#6ee7b7" font-size="9" font-family="monospace">FRESNEL LENS &amp; BISS0001</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Step-by-Step Connection List -->
+        <div class="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs sm:text-sm">
+          <div class="rounded-xl border border-rose-500/25 bg-rose-500/5 p-3.5">
+            <div class="font-mono font-bold text-rose-400">1. Power (Red Wire)</div>
+            <p class="text-slate-300 mt-1">
+              Connect HC-SR501 <code>VCC</code> to ESP32 <code>VIN</code> (or <code>5V</code>) to satisfy the 4.5V–20V input requirement.
+            </p>
+          </div>
+          <div class="rounded-xl border border-slate-700 bg-slate-800/40 p-3.5">
+            <div class="font-mono font-bold text-slate-200">2. Ground (Black/Grey Wire)</div>
+            <p class="text-slate-300 mt-1">
+              Connect HC-SR501 <code>GND</code> directly to any ESP32 <code>GND</code> pin to establish a shared 0V reference.
+            </p>
+          </div>
+          <div class="rounded-xl border border-sky-500/25 bg-sky-500/5 p-3.5">
+            <div class="font-mono font-bold text-sky-400">3. Signal (Blue Wire)</div>
+            <p class="text-slate-300 mt-1">
+              Connect HC-SR501 <code>OUT</code> to ESP32 <code>GPIO 27</code>. Enable <code>INPUT_PULLDOWN</code> (or add a 10 kΩ resistor to <code>GND</code>) to eliminate floating noise.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 4: SAMPLE ARDUINO / ESP32 CODE & LOGIC            -->
+    <!-- ========================================================= -->
+    <section id="sample-code" class="scroll-mt-20">
+      <div class="mb-5">
+        <span class="text-xs font-mono font-semibold uppercase tracking-wider text-indigo-400">Section 04</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-white mt-1">Sample Arduino / ESP32 Code &amp; Logic</h2>
+        <p class="text-sm text-slate-400 mt-1">
+          Tested edge-triggered detection sketch with internal pull-down and 30-second thermal warm-up.
+        </p>
+      </div>
+
+      <!-- Code Editor Card -->
+      <div class="rounded-2xl border border-slate-800 bg-slate-900 overflow-hidden shadow-xl">
+        <!-- Code Top Bar -->
+        <div class="flex items-center justify-between border-b border-slate-800 bg-slate-950/90 px-4 py-3">
+          <div class="flex items-center gap-2">
+            <span class="h-3 w-3 rounded-full bg-rose-500/80"></span>
+            <span class="h-3 w-3 rounded-full bg-amber-500/80"></span>
+            <span class="h-3 w-3 rounded-full bg-emerald-500/80"></span>
+            <span class="ml-2 text-xs font-mono text-slate-400">esp32_pir_hcsr501.ino</span>
+          </div>
+
+          <button
+            id="copy-code-btn"
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 border border-slate-700 hover:bg-indigo-600 hover:border-indigo-500 hover:text-white active:scale-[0.98] transition cursor-pointer"
+          >
+            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span>Copy Code</span>
+          </button>
+        </div>
+
+        <!-- Syntax-Styled Code Content -->
+        <div class="overflow-x-auto p-4 sm:p-5 bg-[#0b1120]">
+          <pre id="arduino-code-block" class="font-mono text-xs sm:text-sm leading-relaxed text-slate-200"><code><span class="text-slate-500">// TPD20803 - PIR Motion Sensor (HC-SR501) Edge-Triggered Detection for ESP32</span>
+<span class="text-indigo-400">const int</span> pirPin = <span class="text-amber-300">27</span>;            <span class="text-slate-500">// ESP32 GPIO 27 connected to HC-SR501 OUT pin</span>
+<span class="text-indigo-400">int</span> lastMotionState = <span class="text-sky-300">LOW</span>;        <span class="text-slate-500">// Tracks previous state to detect state transitions</span>
+
+<span class="text-indigo-400">void</span> <span class="text-emerald-400">setup</span>() {
+  Serial.<span class="text-sky-300">begin</span>(<span class="text-amber-300">115200</span>);           <span class="text-slate-500">// Initialize Serial Monitor at 115200 baud</span>
+  <span class="text-sky-300">pinMode</span>(pirPin, <span class="text-amber-300">INPUT_PULLDOWN</span>); <span class="text-slate-500">// Enable internal pull-down resistor to prevent noise</span>
+
+  Serial.<span class="text-sky-300">println</span>(<span class="text-rose-300">"HC-SR501 initializing... waiting 30s for thermal stabilization."</span>);
+  <span class="text-sky-300">delay</span>(<span class="text-amber-300">30000</span>);                   <span class="text-slate-500">// 30-second warm-up period for pyroelectric calibration</span>
+  Serial.<span class="text-sky-300">println</span>(<span class="text-rose-300">"PIR sensor ready. Monitoring for motion..."</span>);
+}
+
+<span class="text-indigo-400">void</span> <span class="text-emerald-400">loop</span>() {
+  <span class="text-indigo-400">int</span> currentState = <span class="text-sky-300">digitalRead</span>(pirPin); <span class="text-slate-500">// Read 3.3V digital logic state</span>
+
+  <span class="text-slate-500">// Rising Edge: Motion just started (LOW -&gt; HIGH)</span>
+  <span class="text-indigo-400">if</span> (currentState == <span class="text-sky-300">HIGH</span> &amp;&amp; lastMotionState == <span class="text-sky-300">LOW</span>) {
+    Serial.<span class="text-sky-300">println</span>(<span class="text-rose-300">"[EVENT] Motion detected! (GPIO 27 = HIGH)"</span>);
+    lastMotionState = <span class="text-sky-300">HIGH</span>;
+  }
+  <span class="text-slate-500">// Falling Edge: Motion ended &amp; delay timer expired (HIGH -&gt; LOW)</span>
+  <span class="text-indigo-400">else if</span> (currentState == <span class="text-sky-300">LOW</span> &amp;&amp; lastMotionState == <span class="text-sky-300">HIGH</span>) {
+    Serial.<span class="text-sky-300">println</span>(<span class="text-rose-300">"[EVENT] Area clear. Motion ended (GPIO 27 = LOW)."</span>);
+    lastMotionState = <span class="text-sky-300">LOW</span>;
+  }
+
+  <span class="text-sky-300">delay</span>(<span class="text-amber-300">100</span>); <span class="text-slate-500">// 100 ms polling interval for responsive, low-CPU monitoring</span>
+}</code></pre>
+        </div>
+
+        <!-- Realistic Serial Monitor Output Preview Box -->
+        <div class="border-t border-slate-800 bg-slate-950 p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-mono font-semibold uppercase tracking-wider text-emerald-400">
+              Serial Monitor Output Preview (115200 baud)
+            </span>
+            <span class="text-[11px] font-mono text-slate-500">COM3 • ESP32 Dev Module</span>
+          </div>
+          <div class="rounded-xl border border-slate-800 bg-black/80 p-3.5 font-mono text-xs leading-relaxed text-emerald-300">
+            <div><span class="text-slate-500">02:15:01.102 -&gt;</span> HC-SR501 initializing... waiting 30s for thermal stabilization.</div>
+            <div><span class="text-slate-500">02:15:31.105 -&gt;</span> PIR sensor ready. Monitoring for motion...</div>
+            <div class="text-amber-300"><span class="text-slate-500">02:15:34.420 -&gt;</span> [EVENT] Motion detected! (GPIO 27 = HIGH)</div>
+            <div class="text-sky-300"><span class="text-slate-500">02:15:39.810 -&gt;</span> [EVENT] Area clear. Motion ended (GPIO 27 = LOW).</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 5: INDUSTRIAL APPLICATIONS & IOT PROJECTS           -->
+    <!-- ========================================================= -->
+    <section id="applications" class="scroll-mt-20">
+      <div class="mb-5">
+        <span class="text-xs font-mono font-semibold uppercase tracking-wider text-indigo-400">Section 05</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-white mt-1">Industrial Applications &amp; IoT Projects</h2>
+        <p class="text-sm text-slate-400 mt-1">
+          Real-world IR 4.0 embedded systems leveraging ESP32 Wi-Fi/MQTT and PIR occupancy detection.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- App 1 -->
+        <article class="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 flex flex-col justify-between hover:border-indigo-500/40 transition">
+          <div>
+            <div class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 mb-4">
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+              </svg>
+            </div>
+            <h3 class="text-base font-bold text-white mb-2">Smart Building Lighting Automation</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Deployed in university corridors, warehouses, and smart offices. The ESP32 triggers solid-state relays to illuminate LED zones only when personnel enter and logs occupancy telemetry over MQTT to cut wasted energy.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800/80 text-xs font-mono text-amber-300">
+            ESP32 + HC-SR501 + Relay + MQTT
+          </div>
+        </article>
+
+        <!-- App 2 -->
+        <article class="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 flex flex-col justify-between hover:border-indigo-500/40 transition">
+          <div>
+            <div class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 mb-4">
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+            </div>
+            <h3 class="text-base font-bold text-white mb-2">Intrusion &amp; Perimeter Security Alerts</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Monitors restricted server rooms, laboratories, and storage perimeters after hours. Upon detecting movement, the ESP32 sends instant Telegram/cloud push notifications and wakes an ESP32-CAM to capture snapshots.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800/80 text-xs font-mono text-rose-300">
+            ESP32 + PIR + Cloud Webhook / Alert
+          </div>
+        </article>
+
+        <!-- App 3 -->
+        <article class="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 flex flex-col justify-between hover:border-indigo-500/40 transition">
+          <div>
+            <div class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 mb-4">
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+              </svg>
+            </div>
+            <h3 class="text-base font-bold text-white mb-2">Smart Retail Footfall &amp; Kiosk Activation</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Wakes interactive digital signage, self-service kiosks, or museum exhibits from low-power sleep mode when a visitor approaches, while counting zone traffic peaks for retail analytics.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800/80 text-xs font-mono text-emerald-300">
+            ESP32 Deep-Sleep Wake + Analytics
+          </div>
+        </article>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-800/80 bg-slate-950 py-6 px-4 sm:px-6 lg:px-8 text-center text-xs text-slate-500">
+    <p>TPD20803 Software Application for Technology • Interactive Technical Reference (HC-SR501 + ESP32)</p>
+  </footer>
+
+  <!-- Interactive JavaScript -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // 1. Flashcard Flip Interaction
+      const flashcardInner = document.getElementById('flashcard-inner');
+      const flipBtn = document.getElementById('flip-btn');
+      const flipBtnLabel = document.getElementById('flip-btn-label');
+      let isFlipped = false;
+
+      function toggleFlashcard() {
+        isFlipped = !isFlipped;
+        flashcardInner.classList.toggle('is-flipped', isFlipped);
+        flipBtnLabel.textContent = isFlipped ? 'Flip to Front Side' : 'Flip to Back Side';
+      }
+
+      flipBtn.addEventListener('click', toggleFlashcard);
+      flashcardInner.addEventListener('click', toggleFlashcard);
+      flashcardInner.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleFlashcard();
+        }
+      });
+
+      // 2. Copy Code Button using document.execCommand('copy') fallback-safe method
+      const copyBtn = document.getElementById('copy-code-btn');
+      const codeBlock = document.getElementById('arduino-code-block');
+      const toast = document.getElementById('toast');
+      const toastMessage = document.getElementById('toast-message');
+      let toastTimeout;
+
+      function showToast(msg) {
+        toastMessage.textContent = msg;
+        toast.classList.remove('hidden');
+        toast.classList.add('flex');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          toast.classList.add('hidden');
+          toast.classList.remove('flex');
+        }, 2500);
+      }
+
+      copyBtn.addEventListener('click', () => {
+        const plainCode = codeBlock.innerText;
+        const tempTextarea = document.createElement('textarea');
+        tempTextarea.value = plainCode;
+        tempTextarea.style.position = 'fixed';
+        tempTextarea.style.opacity = '0';
+        document.body.appendChild(tempTextarea);
+        tempTextarea.select();
+
+        try {
+          document.execCommand('copy');
+          showToast('Arduino ESP32 sketch copied to clipboard!');
+        } catch (err) {
+          showToast('Unable to copy automatically — please select and copy.');
+        } finally {
+          document.body.removeChild(tempTextarea);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
