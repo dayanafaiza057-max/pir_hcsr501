@@ -409,7 +409,7 @@
               <tr class="hover:bg-slate-800/40 transition">
                 <td class="py-3.5 px-4 sm:px-5 font-mono font-bold text-sky-400 whitespace-nowrap">OUT</td>
                 <td class="py-3.5 px-4 sm:px-5 font-mono text-white whitespace-nowrap">Digital (~3.3V / 0V)</td>
-                <td class="py-3.5 px-4 sm:px-5 text-slate-300">Active-HIGH motion trigger output. Connect to ESP32 <code>GPIO 27</code> (verify ≤ 3.3V).</td>
+                <td class="py-3.5 px-4 sm:px-5 text-slate-300">Active-HIGH motion trigger output. Connect to ESP32 <code>GPIO 13</code> (verify ≤ 3.3V).</td>
               </tr>
               <tr class="hover:bg-slate-800/40 transition">
                 <td class="py-3.5 px-4 sm:px-5 font-mono font-bold text-slate-300 whitespace-nowrap">GND</td>
@@ -448,136 +448,196 @@
     </section>
 
     <!-- ========================================================= -->
-    <!-- SECTION 3: WIRING & SCHEMATIC DIAGRAM                     -->
+    <!-- SECTION 3: WIRING & SCHEMATIC DIAGRAM (VIDEO + DIAGRAM)   -->
     <!-- ========================================================= -->
     <section id="wiring-diagram" class="scroll-mt-20">
       <div class="mb-5">
         <span class="text-xs font-mono font-semibold uppercase tracking-wider text-indigo-400">Section 03</span>
         <h2 class="text-xl sm:text-2xl font-bold text-white mt-1">Wiring &amp; Schematic Diagram</h2>
         <p class="text-sm text-slate-400 mt-1">
-          Hardware interconnection between ESP32 DevKit V1 and HC-SR501 with pull-down stability.
+          Simulation video and verified wiring diagram matching the exact connections in the video (PIR: GPIO 13, Buzzer: GPIO 25, Red LED: GPIO 2).
         </p>
       </div>
 
-      <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 sm:p-6 shadow-xl">
-        <!-- Custom Inline SVG Circuit Diagram -->
-        <div class="w-full overflow-x-auto rounded-xl border border-slate-800 bg-slate-950 p-3 sm:p-5">
-          <svg viewBox="0 0 760 330" class="w-full min-w-[560px] h-auto" role="img" aria-label="ESP32 DevKit to HC-SR501 Wiring Diagram">
-            <!-- Subtle Engineering Grid Background -->
-            <defs>
-              <pattern id="smallGrid" width="20" height="20" patternUnits="userSpaceOnUse">
-                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#1e293b" stroke-width="0.6" />
-              </pattern>
-            </defs>
-            <rect width="760" height="330" fill="url(#smallGrid)" rx="8" />
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 sm:p-6 shadow-xl space-y-6">
+        <!-- 1. Simulation Video Container -->
+        <div>
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="text-xs font-mono uppercase tracking-wider text-indigo-300 font-semibold">
+              Live Circuit Simulation Video
+            </span>
+            <span class="text-[11px] font-mono text-slate-400">WhatsApp Video 2026-12-06 at 10.11.17 PM.mp4</span>
+          </div>
+          <div class="w-full overflow-hidden rounded-xl border border-slate-800 bg-slate-950 p-2 sm:p-4">
+            <video
+              controls
+              autoplay
+              loop
+              muted
+              playsinline
+              class="w-full max-h-[480px] rounded-lg object-contain mx-auto bg-black"
+              aria-label="ESP32 and HC-SR501 PIR Motion Sensor Circuit Simulation Video"
+            >
+              <source src="WhatsApp Video 2026-12-06 at 10.11.17 PM.mp4" type="video/mp4" />
+              Your browser does not support the HTML5 video tag. Please ensure <code>WhatsApp Video 2026-12-06 at 10.11.17 PM.mp4</code> is in the same folder as <code>index.html</code>.
+            </video>
+          </div>
+        </div>
 
-            <!-- ==================== LEFT: ESP32 DEVKIT BOARD ==================== -->
-            <g transform="translate(45, 35)">
-              <!-- PCB Body -->
-              <rect x="0" y="0" width="185" height="255" rx="12" fill="#0f172a" stroke="#475569" stroke-width="2.5" />
-              <!-- Micro-USB Port -->
-              <rect x="65" y="-8" width="55" height="16" rx="3" fill="#94a3b8" stroke="#cbd5e1" stroke-width="1.5" />
-              <text x="92.5" y="23" text-anchor="middle" fill="#64748b" font-size="9" font-family="monospace">USB 5V IN</text>
+        <!-- 2. Accurate Wiring Diagram SVG (Verified Frame-by-Frame Against Video) -->
+        <div>
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="text-xs font-mono uppercase tracking-wider text-emerald-300 font-semibold">
+              Verified Wiring Diagram (Exact Video Connections)
+            </span>
+            <span class="text-[11px] font-mono text-slate-400">PIR: GPIO 13 • Buzzer: GPIO 25 • LED: GPIO 2</span>
+          </div>
 
-              <!-- ESP-WROOM-32 Metal Shield -->
-              <rect x="36" y="34" width="113" height="105" rx="6" fill="#334155" stroke="#94a3b8" stroke-width="1.5" />
-              <text x="92.5" y="78" text-anchor="middle" fill="#f8fafc" font-size="12" font-family="monospace" font-weight="bold">ESP32-WROOM-32</text>
-              <text x="92.5" y="96" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-family="monospace">3.3V Logic Core</text>
-              <text x="92.5" y="114" text-anchor="middle" fill="#38bdf8" font-size="9" font-family="monospace">DevKit V1</text>
+          <div class="w-full overflow-x-auto rounded-xl border border-slate-800 bg-[#1c1c1c] p-3 sm:p-5">
+            <svg viewBox="0 0 840 430" class="w-full min-w-[640px] h-auto" role="img" aria-label="Accurate Wiring Diagram Matching ESP32, PIR Motion Sensor, Buzzer, and Red LED Simulation Video">
+              <defs>
+                <pattern id="simGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+                  <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#282828" stroke-width="0.6" />
+                </pattern>
+              </defs>
+              <rect width="840" height="430" fill="url(#simGrid)" rx="8" />
 
-              <!-- Pin Headers on Right Edge of ESP32 -->
-              <!-- VIN / 5V Pin -->
-              <rect x="163" y="160" width="14" height="14" rx="2" fill="#ef4444" />
-              <text x="155" y="171" text-anchor="end" fill="#fca5a5" font-size="11" font-family="monospace" font-weight="bold">VIN (5V)</text>
+              <!-- ==================== LEFT: BUZZER ==================== -->
+              <!-- Left pin (- / GND) at x=192, y=288; Right pin (+ / GPIO 25) at x=240, y=288 -->
+              <g transform="translate(178, 178)">
+                <circle cx="38" cy="38" r="36" fill="#171717" stroke="#525252" stroke-width="3" />
+                <circle cx="38" cy="38" r="25" fill="#262626" stroke="#404040" stroke-width="1.5" />
+                <circle cx="38" cy="38" r="7" fill="#0a0a0a" stroke="#525252" stroke-width="1.5" />
+                <text x="38" y="21" text-anchor="middle" fill="#e5e5e5" font-size="11" font-family="sans-serif" font-weight="bold">+</text>
+                <!-- Left Pin (x=14 local -> 192 global) & Right Pin (x=62 local -> 240 global) -->
+                <rect x="11" y="74" width="6" height="36" fill="#d4d4d4" />
+                <rect x="59" y="74" width="6" height="36" fill="#d4d4d4" />
+                <text x="38" y="-10" text-anchor="middle" fill="#a3a3a3" font-size="10" font-family="monospace" font-weight="bold">BUZZER</text>
+              </g>
 
-              <!-- GND Pin -->
-              <rect x="163" y="192" width="14" height="14" rx="2" fill="#64748b" />
-              <text x="155" y="203" text-anchor="end" fill="#cbd5e1" font-size="11" font-family="monospace" font-weight="bold">GND</text>
+              <!-- ==================== CENTER: PIR MOTION SENSOR ==================== -->
+              <!-- 3 pins at bottom: Left=GND (336, 224), Middle=OUT (364, 224), Right=VCC (392, 224) -->
+              <g transform="translate(316, 98)">
+                <rect x="0" y="0" width="96" height="106" rx="4" fill="#1d4ed8" stroke="#60a5fa" stroke-width="2" />
+                <circle cx="48" cy="50" r="34" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2" />
+                <circle cx="48" cy="50" r="24" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" />
+                <circle cx="48" cy="50" r="12" fill="none" stroke="#94a3b8" stroke-width="1" />
+                <!-- 3 Pins -->
+                <rect x="17" y="106" width="6" height="20" fill="#eab308" />
+                <rect x="45" y="106" width="6" height="20" fill="#eab308" />
+                <rect x="73" y="106" width="6" height="20" fill="#eab308" />
+                <text x="20" y="138" text-anchor="middle" fill="#cbd5e1" font-size="9" font-family="monospace">GND</text>
+                <text x="48" y="138" text-anchor="middle" fill="#86efac" font-size="9" font-family="monospace">OUT</text>
+                <text x="76" y="138" text-anchor="middle" fill="#fca5a5" font-size="9" font-family="monospace">VCC</text>
+                <text x="48" y="-10" text-anchor="middle" fill="#93c5fd" font-size="10" font-family="monospace" font-weight="bold">PIR SENSOR</text>
+              </g>
 
-              <!-- GPIO 27 Pin -->
-              <rect x="163" y="224" width="14" height="14" rx="2" fill="#0ea5e9" />
-              <text x="155" y="235" text-anchor="end" fill="#7dd3fc" font-size="11" font-family="monospace" font-weight="bold">GPIO 27</text>
+              <!-- ==================== RIGHT-CENTER: ESP32 BOARD ==================== -->
+              <!-- Board at x=478, y=72, width=136, height=250 -->
+              <!-- Left column pins (x=486):
+                   Row 1 (y=198): D13 (GPIO 13)
+                   Row 4 (y=222): D25 (GPIO 25)
+                   Row 6 (y=238): GND
+                   Row 7 (y=246): 5V / VIN
+                   Row 8 (y=254): GND (bottom-most left pin in video)
+                   Row 9 (y=262): D2 (GPIO 2) on right side (x=606)
+              -->
+              <g transform="translate(478, 72)">
+                <rect x="0" y="0" width="136" height="250" rx="8" fill="#111111" stroke="#404040" stroke-width="2.5" />
+                <rect x="28" y="34" width="80" height="86" rx="4" fill="#262626" stroke="#737373" stroke-width="1.5" />
+                <text x="68" y="82" text-anchor="middle" fill="#f5f5f5" font-size="16" font-family="sans-serif" font-weight="bold">ESP32</text>
 
-              <!-- Board Label -->
-              <text x="92.5" y="246" text-anchor="middle" fill="#64748b" font-size="9" font-family="monospace">MICROCONTROLLER</text>
-            </g>
+                <!-- Micro-USB Connector at Bottom -->
+                <rect x="46" y="232" width="44" height="22" rx="2" fill="#d4d4d4" stroke="#737373" stroke-width="1.5" />
+                <text x="68" y="224" text-anchor="middle" fill="#a3a3a3" font-size="8" font-family="monospace">USB</text>
 
-            <!-- ==================== WIRING PATHS & PULL-DOWN ==================== -->
-            <!-- 1. VCC Wire (Red): ESP32 VIN (222, 202) -> HC-SR501 VCC (515, 115) -->
-            <path d="M 222 202 L 320 202 L 320 115 L 515 115" fill="none" stroke="#ef4444" stroke-width="3.5" stroke-linejoin="round" />
-            <rect x="335" y="96" width="112" height="16" rx="4" fill="#450a0a" />
-            <text x="391" y="107" text-anchor="middle" fill="#fca5a5" font-size="9.5" font-family="monospace" font-weight="bold">+5V POWER (VCC)</text>
+                <!-- Left Pin Header Column -->
+                <!-- GPIO 13 (y=126 local -> 198 global) -->
+                <rect x="6" y="122" width="8" height="8" rx="1" fill="#eab308" />
+                <text x="18" y="129" fill="#86efac" font-size="8.5" font-family="monospace">D13</text>
 
-            <!-- 2. GND Wire (Slate/White): ESP32 GND (222, 234) -> HC-SR501 GND (515, 225) -->
-            <path d="M 222 234 L 445 234 L 445 225 L 515 225" fill="none" stroke="#94a3b8" stroke-width="3.5" stroke-linejoin="round" />
-            <rect x="335" y="240" width="96" height="16" rx="4" fill="#1e293b" />
-            <text x="383" y="251" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-family="monospace" font-weight="bold">COMMON GND (0V)</text>
+                <!-- GPIO 25 (y=150 local -> 222 global) -->
+                <rect x="6" y="146" width="8" height="8" rx="1" fill="#eab308" />
+                <text x="18" y="153" fill="#86efac" font-size="8.5" font-family="monospace">D25</text>
 
-            <!-- 3. Signal Wire (Sky Blue): ESP32 GPIO 27 (222, 266) -> HC-SR501 OUT (515, 170) -->
-            <path d="M 222 266 L 385 266 L 385 170 L 515 170" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linejoin="round" />
-            <rect x="398" y="149" width="104" height="16" rx="4" fill="#082f49" />
-            <text x="450" y="160" text-anchor="middle" fill="#7dd3fc" font-size="9.5" font-family="monospace" font-weight="bold">3.3V DIGITAL OUT</text>
+                <!-- 5V / VIN (y=174 local -> 246 global) -->
+                <rect x="6" y="170" width="8" height="8" rx="1" fill="#eab308" />
+                <text x="18" y="177" fill="#fca5a5" font-size="8.5" font-family="monospace">5V</text>
 
-            <!-- Optional / Internal 10k Pull-Down Resistor Branch -->
-            <circle cx="290" cy="266" r="4" fill="#38bdf8" />
-            <line x1="290" y1="266" x2="290" y2="282" stroke="#38bdf8" stroke-width="2" />
-            <!-- Resistor Zig-Zag Box -->
-            <rect x="282" y="282" width="16" height="24" rx="2" fill="#1e293b" stroke="#fbbf24" stroke-width="1.5" />
-            <line x1="290" y1="306" x2="290" y2="316" stroke="#94a3b8" stroke-width="2" />
-            <!-- GND Symbol -->
-            <line x1="281" y1="316" x2="299" y2="316" stroke="#94a3b8" stroke-width="2" />
-            <line x1="284" y1="320" x2="296" y2="320" stroke="#94a3b8" stroke-width="1.5" />
-            <line x1="287" y1="324" x2="293" y2="324" stroke="#94a3b8" stroke-width="1.5" />
-            <text x="306" y="297" fill="#fcd34d" font-size="9" font-family="monospace">10kΩ Pull-Down (or INPUT_PULLDOWN)</text>
+                <!-- GND (y=182 local -> 254 global) -->
+                <rect x="6" y="178" width="8" height="8" rx="1" fill="#eab308" />
+                <text x="18" y="185" fill="#cbd5e1" font-size="8.5" font-family="monospace">GND</text>
 
-            <!-- ==================== RIGHT: HC-SR501 PIR MODULE ==================== -->
-            <g transform="translate(515, 65)">
-              <!-- Green Module PCB -->
-              <rect x="0" y="0" width="195" height="205" rx="12" fill="#064e3b" stroke="#10b981" stroke-width="2.5" />
+                <!-- Right Pin Header Column -->
+                <!-- GPIO 2 / D2 (y=126 local -> 198 global) -->
+                <rect x="122" y="122" width="8" height="8" rx="1" fill="#eab308" />
+                <text x="118" y="129" text-anchor="end" fill="#fca5a5" font-size="8.5" font-family="monospace">D2</text>
 
-              <!-- Pin Terminals on Left Edge -->
-              <!-- VCC -->
-              <rect x="-6" y="43" width="16" height="14" rx="2" fill="#ef4444" />
-              <text x="16" y="54" fill="#fca5a5" font-size="11" font-family="monospace" font-weight="bold">VCC</text>
+                <!-- Right GND (y=174 local -> 246 global) -->
+                <rect x="122" y="170" width="8" height="8" rx="1" fill="#eab308" />
+                <text x="118" y="177" text-anchor="end" fill="#cbd5e1" font-size="8.5" font-family="monospace">GND</text>
+              </g>
 
-              <!-- OUT -->
-              <rect x="-6" y="98" width="16" height="14" rx="2" fill="#38bdf8" />
-              <text x="16" y="109" fill="#7dd3fc" font-size="11" font-family="monospace" font-weight="bold">OUT</text>
+              <!-- ==================== RIGHT: RED LED ==================== -->
+              <!-- Anod (+) connected to ESP32 D2 (606, 198), Katod (-) connected to ESP32 Right GND (606, 246) -->
+              <g transform="translate(662, 186)">
+                <!-- Anod lead (top) connected horizontally to ESP32 D2 (606, 198 -> 676, 198) -->
+                <polyline points="-56,12 10,12" fill="none" stroke="#ef4444" stroke-width="3" />
+                <!-- Katod lead (bottom) down and left to ESP32 Right GND (606, 246) -->
+                <polyline points="26,30 26,60 -56,60" fill="none" stroke="#22c55e" stroke-width="2.8" stroke-linejoin="round" />
+                <!-- Red LED Dome -->
+                <path d="M 10 30 L 10 12 A 8 8 0 0 1 26 12 L 26 30 Z" fill="#ef4444" stroke="#fca5a5" stroke-width="1.5" />
+                <circle cx="18" cy="11" r="13" fill="#ef4444" opacity="0.22" />
+                <text x="18" y="46" text-anchor="middle" fill="#fca5a5" font-size="9.5" font-family="monospace" font-weight="bold">LED (D2)</text>
+                <text x="-8" y="6" text-anchor="end" fill="#fca5a5" font-size="8" font-family="monospace" font-weight="bold">ANOD -&gt; D2</text>
+                <text x="32" y="73" text-anchor="start" fill="#86efac" font-size="8" font-family="monospace" font-weight="bold">KATOD -&gt; GND</text>
+              </g>
 
-              <!-- GND -->
-              <rect x="-6" y="153" width="16" height="14" rx="2" fill="#94a3b8" />
-              <text x="16" y="164" fill="#cbd5e1" font-size="11" font-family="monospace" font-weight="bold">GND</text>
+              <!-- ==================== EXACT WIRES FROM SIMULATION VIDEO ==================== -->
+              <!-- 1. PIR GND (336, 224) -> Green wire down to y=346 -> up to ESP32 GND (486, 254) -->
+              <polyline points="336,224 336,346 486,346 486,254" fill="none" stroke="#16a34a" stroke-width="3.2" stroke-linejoin="round" />
+              <text x="411" y="362" text-anchor="middle" fill="#86efac" font-size="9.5" font-family="monospace">PIR GND -> ESP32 GND</text>
 
-              <!-- Fresnel Dome Visual -->
-              <circle cx="118" cy="102" r="54" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" />
-              <circle cx="118" cy="102" r="38" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3" />
-              <circle cx="118" cy="102" r="20" fill="none" stroke="#94a3b8" stroke-width="1" />
-              <text x="118" y="99" text-anchor="middle" fill="#0f172a" font-size="11" font-family="monospace" font-weight="bold">HC-SR501</text>
-              <text x="118" y="113" text-anchor="middle" fill="#475569" font-size="8.5" font-family="monospace">PIR SENSOR</text>
+              <!-- 2. PIR OUT (364, 224) -> Green wire down to y=282 -> across to ESP32 D13 (486, 198) -->
+              <polyline points="364,224 364,282 456,282 456,198 486,198" fill="none" stroke="#22c55e" stroke-width="3.2" stroke-linejoin="round" />
+              <rect x="372" y="266" width="80" height="13" rx="3" fill="#052e16" />
+              <text x="412" y="275" text-anchor="middle" fill="#86efac" font-size="8.5" font-family="monospace" font-weight="bold">OUT -> GPIO 13</text>
 
-              <text x="97.5" y="192" text-anchor="middle" fill="#6ee7b7" font-size="9" font-family="monospace">FRESNEL LENS &amp; BISS0001</text>
-            </g>
-          </svg>
+              <!-- 3. PIR VCC (392, 224) -> Red wire down to y=306 -> across to ESP32 5V (486, 246) -->
+              <polyline points="392,224 392,306 466,306 466,246 486,246" fill="none" stroke="#dc2626" stroke-width="3.2" stroke-linejoin="round" />
+              <rect x="398" y="292" width="66" height="12" rx="3" fill="#450a0a" />
+              <text x="431" y="301" text-anchor="middle" fill="#fca5a5" font-size="8.5" font-family="monospace" font-weight="bold">VCC -> 5V</text>
+
+              <!-- 4. Buzzer Left Pin (192, 288) -> Green wire down to y=374 -> up to ESP32 GND (486, 254) -->
+              <polyline points="192,288 192,374 494,374 494,254 486,254" fill="none" stroke="#15803d" stroke-width="3.2" stroke-linejoin="round" />
+              <text x="343" y="390" text-anchor="middle" fill="#86efac" font-size="9.5" font-family="monospace">BUZZER (-) -> ESP32 GND</text>
+
+              <!-- 5. Buzzer Right Pin (240, 288) -> Red wire down to y=326 -> across to ESP32 D25 (486, 222) -->
+              <polyline points="240,288 240,326 446,326 446,222 486,222" fill="none" stroke="#ef4444" stroke-width="3.2" stroke-linejoin="round" />
+              <rect x="252" y="313" width="102" height="12" rx="3" fill="#450a0a" />
+              <text x="303" y="322" text-anchor="middle" fill="#fca5a5" font-size="8.5" font-family="monospace" font-weight="bold">BUZZER (+) -> GPIO 25</text>
+            </svg>
+          </div>
         </div>
 
         <!-- Step-by-Step Connection List -->
-        <div class="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs sm:text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs sm:text-sm">
           <div class="rounded-xl border border-rose-500/25 bg-rose-500/5 p-3.5">
-            <div class="font-mono font-bold text-rose-400">1. Power (Red Wire)</div>
+            <div class="font-mono font-bold text-rose-400">1. Power &amp; Buzzer (Red Wire)</div>
             <p class="text-slate-300 mt-1">
-              Connect HC-SR501 <code>VCC</code> to ESP32 <code>VIN</code> (or <code>5V</code>) to satisfy the 4.5V–20V input requirement.
+              PIR <code>VCC</code> (pin kanan) ke ESP32 <code>5V</code>, dan Buzzer pin kanan ke <code>GPIO 25</code> (<code>D25</code>).
             </p>
           </div>
           <div class="rounded-xl border border-slate-700 bg-slate-800/40 p-3.5">
-            <div class="font-mono font-bold text-slate-200">2. Ground (Black/Grey Wire)</div>
+            <div class="font-mono font-bold text-slate-200">2. Ground (Green Wire)</div>
             <p class="text-slate-300 mt-1">
-              Connect HC-SR501 <code>GND</code> directly to any ESP32 <code>GND</code> pin to establish a shared 0V reference.
+              PIR <code>GND</code> (pin kiri) dan Buzzer pin kiri ke ESP32 <code>GND</code>; katod LED ke <code>GND</code> kanan ESP32.
             </p>
           </div>
           <div class="rounded-xl border border-sky-500/25 bg-sky-500/5 p-3.5">
-            <div class="font-mono font-bold text-sky-400">3. Signal (Blue Wire)</div>
+            <div class="font-mono font-bold text-sky-400">3. Signal &amp; LED Output</div>
             <p class="text-slate-300 mt-1">
-              Connect HC-SR501 <code>OUT</code> to ESP32 <code>GPIO 27</code>. Enable <code>INPUT_PULLDOWN</code> (or add a 10 kΩ resistor to <code>GND</code>) to eliminate floating noise.
+              PIR <code>OUT</code> (pin tengah) ke <code>GPIO 13</code> (<code>D13</code>), dan anod LED ke <code>GPIO 2</code> (<code>D2</code>).
             </p>
           </div>
         </div>
@@ -592,7 +652,7 @@
         <span class="text-xs font-mono font-semibold uppercase tracking-wider text-indigo-400">Section 04</span>
         <h2 class="text-xl sm:text-2xl font-bold text-white mt-1">Sample Arduino / ESP32 Code &amp; Logic</h2>
         <p class="text-sm text-slate-400 mt-1">
-          Tested edge-triggered detection sketch with internal pull-down and 30-second thermal warm-up.
+          PIR motion detection sketch with LED (Pin 2) and Buzzer (Pin 25) alarm outputs.
         </p>
       </div>
 
@@ -621,34 +681,33 @@
 
         <!-- Syntax-Styled Code Content -->
         <div class="overflow-x-auto p-4 sm:p-5 bg-[#0b1120]">
-          <pre id="arduino-code-block" class="font-mono text-xs sm:text-sm leading-relaxed text-slate-200"><code><span class="text-slate-500">// TPD20803 - PIR Motion Sensor (HC-SR501) Edge-Triggered Detection for ESP32</span>
-<span class="text-indigo-400">const int</span> pirPin = <span class="text-amber-300">27</span>;            <span class="text-slate-500">// ESP32 GPIO 27 connected to HC-SR501 OUT pin</span>
-<span class="text-indigo-400">int</span> lastMotionState = <span class="text-sky-300">LOW</span>;        <span class="text-slate-500">// Tracks previous state to detect state transitions</span>
+          <pre id="arduino-code-block" class="font-mono text-xs sm:text-sm leading-relaxed text-slate-200"><code><span class="text-indigo-400">#define</span> PIR_PIN <span class="text-amber-300">13</span>
+<span class="text-indigo-400">#define</span> LED_PIN <span class="text-amber-300">2</span>
+<span class="text-indigo-400">#define</span> BUZZER_PIN <span class="text-amber-300">25</span>
 
 <span class="text-indigo-400">void</span> <span class="text-emerald-400">setup</span>() {
-  Serial.<span class="text-sky-300">begin</span>(<span class="text-amber-300">115200</span>);           <span class="text-slate-500">// Initialize Serial Monitor at 115200 baud</span>
-  <span class="text-sky-300">pinMode</span>(pirPin, <span class="text-amber-300">INPUT_PULLDOWN</span>); <span class="text-slate-500">// Enable internal pull-down resistor to prevent noise</span>
+  Serial.<span class="text-sky-300">begin</span>(<span class="text-amber-300">115200</span>);
 
-  Serial.<span class="text-sky-300">println</span>(<span class="text-rose-300">"HC-SR501 initializing... waiting 30s for thermal stabilization."</span>);
-  <span class="text-sky-300">delay</span>(<span class="text-amber-300">30000</span>);                   <span class="text-slate-500">// 30-second warm-up period for pyroelectric calibration</span>
-  Serial.<span class="text-sky-300">println</span>(<span class="text-rose-300">"PIR sensor ready. Monitoring for motion..."</span>);
+  <span class="text-sky-300">pinMode</span>(PIR_PIN, <span class="text-amber-300">INPUT</span>);
+  <span class="text-sky-300">pinMode</span>(LED_PIN, <span class="text-amber-300">OUTPUT</span>);
+  <span class="text-sky-300">pinMode</span>(BUZZER_PIN, <span class="text-amber-300">OUTPUT</span>);
 }
 
 <span class="text-indigo-400">void</span> <span class="text-emerald-400">loop</span>() {
-  <span class="text-indigo-400">int</span> currentState = <span class="text-sky-300">digitalRead</span>(pirPin); <span class="text-slate-500">// Read 3.3V digital logic state</span>
+  <span class="text-indigo-400">int</span> motion = <span class="text-sky-300">digitalRead</span>(PIR_PIN);
 
-  <span class="text-slate-500">// Rising Edge: Motion just started (LOW -&gt; HIGH)</span>
-  <span class="text-indigo-400">if</span> (currentState == <span class="text-sky-300">HIGH</span> &amp;&amp; lastMotionState == <span class="text-sky-300">LOW</span>) {
-    Serial.<span class="text-sky-300">println</span>(<span class="text-rose-300">"[EVENT] Motion detected! (GPIO 27 = HIGH)"</span>);
-    lastMotionState = <span class="text-sky-300">HIGH</span>;
+  <span class="text-indigo-400">if</span> (motion == <span class="text-sky-300">HIGH</span>) {
+    Serial.<span class="text-sky-300">println</span>(<span class="text-amber-300">1</span>);
+    <span class="text-sky-300">digitalWrite</span>(LED_PIN, <span class="text-sky-300">HIGH</span>);
+    <span class="text-sky-300">digitalWrite</span>(BUZZER_PIN, <span class="text-sky-300">HIGH</span>);
   }
-  <span class="text-slate-500">// Falling Edge: Motion ended &amp; delay timer expired (HIGH -&gt; LOW)</span>
-  <span class="text-indigo-400">else if</span> (currentState == <span class="text-sky-300">LOW</span> &amp;&amp; lastMotionState == <span class="text-sky-300">HIGH</span>) {
-    Serial.<span class="text-sky-300">println</span>(<span class="text-rose-300">"[EVENT] Area clear. Motion ended (GPIO 27 = LOW)."</span>);
-    lastMotionState = <span class="text-sky-300">LOW</span>;
+  <span class="text-indigo-400">else</span> {
+    Serial.<span class="text-sky-300">println</span>(<span class="text-amber-300">0</span>);
+    <span class="text-sky-300">digitalWrite</span>(LED_PIN, <span class="text-sky-300">LOW</span>);
+    <span class="text-sky-300">digitalWrite</span>(BUZZER_PIN, <span class="text-sky-300">LOW</span>);
   }
 
-  <span class="text-sky-300">delay</span>(<span class="text-amber-300">100</span>); <span class="text-slate-500">// 100 ms polling interval for responsive, low-CPU monitoring</span>
+  <span class="text-sky-300">delay</span>(<span class="text-amber-300">500</span>);
 }</code></pre>
         </div>
 
@@ -661,10 +720,11 @@
             <span class="text-[11px] font-mono text-slate-500">COM3 • ESP32 Dev Module</span>
           </div>
           <div class="rounded-xl border border-slate-800 bg-black/80 p-3.5 font-mono text-xs leading-relaxed text-emerald-300">
-            <div><span class="text-slate-500">02:15:01.102 -&gt;</span> HC-SR501 initializing... waiting 30s for thermal stabilization.</div>
-            <div><span class="text-slate-500">02:15:31.105 -&gt;</span> PIR sensor ready. Monitoring for motion...</div>
-            <div class="text-amber-300"><span class="text-slate-500">02:15:34.420 -&gt;</span> [EVENT] Motion detected! (GPIO 27 = HIGH)</div>
-            <div class="text-sky-300"><span class="text-slate-500">02:15:39.810 -&gt;</span> [EVENT] Area clear. Motion ended (GPIO 27 = LOW).</div>
+            <div><span class="text-slate-500">02:15:31.105 -&gt;</span> 0</div>
+            <div><span class="text-slate-500">02:15:31.605 -&gt;</span> 0</div>
+            <div class="text-amber-300"><span class="text-slate-500">02:15:32.105 -&gt;</span> 1</div>
+            <div class="text-amber-300"><span class="text-slate-500">02:15:32.605 -&gt;</span> 1</div>
+            <div class="text-sky-300"><span class="text-slate-500">02:15:33.105 -&gt;</span> 0</div>
           </div>
         </div>
       </div>
@@ -743,7 +803,7 @@
 
   <!-- Footer -->
   <footer class="border-t border-slate-800/80 bg-slate-950 py-6 px-4 sm:px-6 lg:px-8 text-center text-xs text-slate-500">
-    <p> NUR DAYANA & FARAH NABIHAH (SMTP3A) </p>
+    <p>NUR DAYANA & FARAH NABIHAH (SMTP3A)</p>
   </footer>
 
   <!-- Interactive JavaScript -->
@@ -799,7 +859,7 @@
 
         try {
           document.execCommand('copy');
-          showToast('Arduino ESP32 sketch copied to clipboard!');
+          showToast('Sketch copied to clipboard!');
         } catch (err) {
           showToast('Unable to copy automatically — please select and copy.');
         } finally {
